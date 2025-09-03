@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>When Memory Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      width: 95vw;
+      max-width: 600px;
+    }
+    .card {
+      background: #4a90e2;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 80px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      text-align: center;
+      padding: 5px;
+      transition: transform 0.3s;
+    }
+    .card.flipped {
+      background: white;
+      color: #333;
+      border: 2px solid #4a90e2;
+    }
+    .hidden {
+      visibility: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-board" id="gameBoard"></div>
+
+  <script>
+    const pairs = [
+      ["When it rains, 🌧️", "I use an umbrella. ☂️"],
+      ["When I am tired, 😴", "I go to sleep early. 🛏️"],
+      ["When the teacher comes in, 👩‍🏫", "Everyone stands up. 🙋"],
+      ["When I get hungry, 🍽️", "I eat some food. 🍎"],
+      ["When the phone rings, 📱", "I answer it quickly. 📞"],
+      ["When the sun sets, 🌇", "It gets dark. 🌙"],
+      ["When winter comes, ❄️", "It snows a lot. ⛄"],
+      ["When I read a book, 📖", "I learn new things. 💡"],
+      ["When the baby cries, 👶", "The mother picks it up. 🤱"],
+      ["When I play soccer, ⚽", "I feel happy. 😀"]
+    ];
+
+    let cards = [];
+    pairs.forEach(([q, a]) => {
+      cards.push({ text: q, pair: q });
+      cards.push({ text: a, pair: q });
+    });
+
+    // Shuffle
+    cards = cards.sort(() => 0.5 - Math.random());
+
+    const gameBoard = document.getElementById("gameBoard");
+
+    cards.forEach((card, index) => {
+      const div = document.createElement("div");
+      div.classList.add("card");
+      div.dataset.pair = card.pair;
+      div.dataset.index = index;
+      div.textContent = "?";
+      gameBoard.appendChild(div);
+    });
+
+    let firstCard = null;
+    let secondCard = null;
+    let matches = 0;
+
+    function flip(cardDiv, cardData) {
+      cardDiv.classList.add("flipped");
+      cardDiv.textContent = cardData.text;
+    }
+
+    function unflip(c1, c2) {
+      setTimeout(() => {
+        c1.classList.remove("flipped");
+        c2.classList.remove("flipped");
+        c1.textContent = "?";
+        c2.textContent = "?";
+        firstCard = null;
+        secondCard = null;
+      }, 1000);
+    }
+
+    function checkWin() {
+      if (matches === pairs.length) {
+        setTimeout(() => {
+          alert("🎉 You Win! All pairs matched!");
+        }, 300);
+      }
+    }
+
+    gameBoard.addEventListener("click", (e) => {
+      const cardDiv = e.target;
+      if (!cardDiv.classList.contains("card") || cardDiv.classList.contains("flipped")) return;
+      const cardData = cards[cardDiv.dataset.index];
+
+      if (!firstCard) {
+        firstCard = { div: cardDiv, data: cardData };
+        flip(cardDiv, cardData);
+      } else if (!secondCard) {
+        secondCard = { div: cardDiv, data: cardData };
+        flip(cardDiv, cardData);
+
+        if (firstCard.data.pair === secondCard.data.pair) {
+          setTimeout(() => {
+            firstCard.div.classList.add("hidden");
+            secondCard.div.classList.add("hidden");
+            matches++;
+            checkWin();
+            firstCard = null;
+            secondCard = null;
+          }, 500);
+        } else {
+          unflip(firstCard.div, secondCard.div);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
